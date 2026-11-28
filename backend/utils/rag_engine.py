@@ -57,6 +57,22 @@ from config import GOOGLE_API_KEY, RAG_CHUNK_SIZE, RAG_CHUNK_OVERLAP
 
 from langchain_huggingface import HuggingFaceEmbeddings
 
+# ── SINGLETON CACHE FOR EMBEDDINGS ───────────────────────────
+# 📌 Loading PyTorch embedding weights takes 2-3 seconds from disk.
+#    By caching the model in memory as a singleton, the model is
+#    loaded only ONCE on server start, making all subsequent RAG
+#    creations virtually instant (< 0.05 seconds)!
+# ─────────────────────────────────────────────────────────────
+_SHARED_EMBEDDINGS = None
+
+def get_shared_embeddings():
+    global _SHARED_EMBEDDINGS
+    if _SHARED_EMBEDDINGS is None:
+        _SHARED_EMBEDDINGS = HuggingFaceEmbeddings(
+            model_name="all-MiniLM-L6-v2"
+        )
+    return _SHARED_EMBEDDINGS
+
 class ResumeRAGEngine:
     """
     📌 WHAT IS THIS CLASS?
@@ -121,12 +137,8 @@ class ResumeRAGEngine:
 
         # ── STEP 3 & 4: Embed + Store in FAISS ──────────────
         #
-        # 📌 We are now using HuggingFace's "all-MiniLM-L6-v2" model!
-        #    This is 100% FREE, runs locally on your machine, and
-        #    does not use any Google API quota!
-        self.embeddings = HuggingFaceEmbeddings(
-            model_name="all-MiniLM-L6-v2"
-        )
+        # 📌 Uses shared singleton embeddings model — 0s reload time!
+        self.embeddings = get_shared_embeddings()
 
         self.vector_store = FAISS.from_documents(
             documents=self.chunks,

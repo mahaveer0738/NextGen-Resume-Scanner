@@ -85,7 +85,7 @@ Respond ONLY with valid JSON in this exact format:
                 model=GROQ_MODEL,
                 groq_api_key=GROQ_API_KEY,
                 temperature=0.2,
-                request_timeout=15,
+                request_timeout=7,
                 max_retries=1
             )
             response = groq_llm.invoke([HumanMessage(content=prompt)])

@@ -87,7 +87,8 @@ Respond ONLY with valid JSON:
                 model=GEMINI_MODEL,
                 google_api_key=GOOGLE_API_KEY,
                 temperature=0.4,
-                request_timeout=15,
+                request_timeout=10,
+                max_output_tokens=700,
                 max_retries=1
             )
             response = gemini_llm.invoke([HumanMessage(content=prompt)])
@@ -95,14 +96,14 @@ Respond ONLY with valid JSON:
         except Exception as e:
             print(f"   ⚠️ Gemini suggestion coaching failed ({str(e)}), trying Groq...")
 
-    # ── FALLBACK ENGINE: Groq (Llama-3.3) ──
+    # ── FALLBACK ENGINE: Groq (Ultra-fast failover) ──
     if not response_content and GROQ_API_KEY and GROQ_MODEL:
         try:
             groq_llm = ChatGroq(
                 model=GROQ_MODEL,
                 groq_api_key=GROQ_API_KEY,
                 temperature=0.4,
-                request_timeout=15,
+                request_timeout=7,
                 max_retries=1
             )
             response = groq_llm.invoke([HumanMessage(content=prompt)])

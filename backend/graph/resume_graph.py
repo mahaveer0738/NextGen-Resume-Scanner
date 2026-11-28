@@ -57,7 +57,7 @@ from typing import TypedDict, Optional
 from langgraph.graph import StateGraph, END
 
 # ── Agent imports ──────────────────────────────────────────
-from agents.ats_agent import run_ats_agent
+from agents.ats_agent import run_ats_agent, _compute_heuristic_ats
 from agents.keyword_agent import run_keyword_agent
 from agents.suggestions_agent import run_suggestions_agent
 from agents.critical_fixes_agent import run_critical_fixes_agent
@@ -269,18 +269,21 @@ def critical_fixes_node(state: ResumeState) -> dict:
 
 def suggestions_node(state: ResumeState) -> dict:
     """
-    Node 3b: Suggestions (v2.1 OPTIMIZED)
+    Node 3: Suggestions & Coaching (PARALLEL EXECUTION)
 
-    📌 MERGED WITH CRITICAL FIXES:
-       When ATS score < 50, this node generates BOTH suggestions
-       AND critical fixes in a SINGLE LLM call. This saves 1 API call.
-       The critical_fixes_node is now skipped entirely.
+    📌 HIGH-CONCURRENCY PIPELINE:
+       Runs simultaneously with ats_node and keyword_node right
+       from parse_node. Does not block or wait for other nodes.
 
     Reads:  state["resume_text"], state["ats_result"]
     Writes: state["suggestions_result"], optionally state["critical_fixes_result"]
     """
-    print("💡 Suggestions Node: Generating improvement tips...")
-    ats_score = state.get("ats_result", {}).get("overall_score", 50)
+    print("💡 Suggestions Node: Generating improvement tips (Parallel)...")
+    ats_res = state.get("ats_result") or {}
+    ats_score = ats_res.get("overall_score")
+    if ats_score is None:
+        ats_score = _compute_heuristic_ats(state["resume_text"]).get("overall_score", 65)
+
     needs_fixes = ats_score < ATS_CRITICAL_THRESHOLD
 
     result = run_suggestions_agent(
@@ -324,7 +327,7 @@ def web_research_node(state: ResumeState) -> dict:
     Writes: state["web_research_result"]
     """
     print("🌐 Web Research Node: Searching the internet for market data...")
-    keyword_data = state.get("keyword_result", {})
+    keyword_data = state.get("keyword_result") or {}
     detected_role = keyword_data.get("detected_role", "Software Engineer")
     found_keywords = keyword_data.get("found_keywords", [])
 
@@ -351,7 +354,7 @@ def job_search_node(state: ResumeState) -> dict:
     Writes: state["job_search_result"]
     """
     print("💼 Job Search Node: Finding real matching jobs...")
-    keyword_data = state.get("keyword_result", {})
+    keyword_data = state.get("keyword_result") or {}
     detected_role = keyword_data.get("detected_role", "Software Engineer")
     found_keywords = keyword_data.get("found_keywords", [])
 
@@ -383,14 +386,14 @@ def aggregator_node(state: ResumeState) -> dict:
 
     final = {
         # ── Core Analysis (from v1.0) ──────────────────────
-        "ats":             state.get("ats_result", {}),
-        "keywords":        state.get("keyword_result", {}),
-        "suggestions":     state.get("suggestions_result", {}),
+        "ats":             state.get("ats_result") or {},
+        "keywords":        state.get("keyword_result") or {},
+        "suggestions":     state.get("suggestions_result") or {},
 
         # ── New Features (v2.0) ────────────────────────────
         "critical_fixes":  state.get("critical_fixes_result"),     # None if score >= 50
-        "web_research":    state.get("web_research_result", {}),
-        "job_search":      state.get("job_search_result", {}),
+        "web_research":    state.get("web_research_result") or {},
+        "job_search":      state.get("job_search_result") or {},
 
         # ── Pipeline Metadata ──────────────────────────────
         "pipeline_version": "2.0",
@@ -494,59 +497,39 @@ def build_resume_graph():
     builder.add_node("aggregator_node",     aggregator_node)     # Enhanced
 
     # ── ENTRY POINT ─────────────────────────────────────────
-    # 📌 Everything starts at parse_node (RAG indexing)
     builder.set_entry_point("parse_node")
 
-    # ── PARALLEL FAN-OUT ────────────────────────────────────
+    # ── 3-WAY PARALLEL FAN-OUT FROM PARSE_NODE ─────────────
     #
-    # 📌 MAGIC OF PARALLELISM:
-    #    By adding TWO edges from parse_node, LangGraph
-    #    runs both target nodes SIMULTANEOUSLY!
-    #    This is like having two workers on an assembly line
-    #    working on different tasks at the same time.
+    # 📌 MAXIMUM PARALLELISM:
+    #    All three primary agents start at the EXACT SAME TIME:
+    #    1. ats_node        (Groq scoring)
+    #    2. keyword_node    (Groq skill extraction)
+    #    3. suggestions_node(Gemini 3.8 coaching)
     #
-    builder.add_edge("parse_node", "ats_node")       # Branch 1 starts
-    builder.add_edge("parse_node", "keyword_node")   # Branch 2 starts
-    #                                                  (both run in parallel!)
+    builder.add_edge("parse_node", "ats_node")          # Branch 1
+    builder.add_edge("parse_node", "keyword_node")      # Branch 2
+    builder.add_edge("parse_node", "suggestions_node")  # Branch 3
 
-    # ── BRANCH 1: ATS Path (with conditional routing) ──────
-    #
-    # 📌 CONDITIONAL EDGE:
-    #    Instead of add_edge() (always goes to one place),
-    #    add_conditional_edges() calls a ROUTER FUNCTION
-    #    that decides where to go based on the state.
-    #
-    #    route_after_ats() checks the ATS score and returns
-    #    either "critical_fixes_node" or "suggestions_node"
-    #
-    builder.add_conditional_edges(
-        "ats_node",              # Source node
-        route_after_ats,         # Router function
-        {                        # Possible destinations:
-            "critical_fixes_node": "critical_fixes_node",  # score < 50
-            "suggestions_node":    "suggestions_node"      # score >= 50
-        }
-    )
-    # After critical fixes, ALWAYS go to suggestions
-    builder.add_edge("critical_fixes_node", "suggestions_node")
-    # After suggestions, go to aggregator
+    # Branch 1 & Branch 3 converge directly into aggregator
+    builder.add_edge("ats_node", "aggregator_node")
     builder.add_edge("suggestions_node", "aggregator_node")
 
-    # ── BRANCH 2: Keyword Path (with web + job search) ─────
+    # ── 2-WAY PARALLEL FAN-OUT FROM KEYWORD_NODE ───────────
     #
-    # 📌 This is a sequential chain within Branch 2:
-    #    keyword_node → web_research → job_search → aggregator
-    #    Each node uses data from the previous one.
+    # 📌 Once keywords are extracted, Web Research and Job Search
+    #    execute SIMULTANEOUSLY in parallel!
     #
-    builder.add_edge("keyword_node",      "web_research_node")
-    builder.add_edge("web_research_node", "job_search_node")
-    builder.add_edge("job_search_node",   "aggregator_node")
+    builder.add_edge("keyword_node", "web_research_node")
+    builder.add_edge("keyword_node", "job_search_node")
+
+    # Both search streams converge into aggregator
+    builder.add_edge("web_research_node", "aggregator_node")
+    builder.add_edge("job_search_node", "aggregator_node")
 
     # ── FAN-IN / JOIN at aggregator ─────────────────────────
-    #
-    # 📌 aggregator_node has TWO incoming edges:
-    #    - From suggestions_node (Branch 1)
-    #    - From job_search_node (Branch 2)
+    # Waits for all 4 parallel branches to complete before finalizing
+    builder.add_edge("aggregator_node", END)
     #
     #    LangGraph automatically WAITS for BOTH to complete
     #    before running aggregator_node. This is the "join".
