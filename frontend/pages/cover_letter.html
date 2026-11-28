@@ -143,8 +143,28 @@
     </div>
 
     <button id="analyzeBtn" class="primary-btn large-btn" style="width: 100%; justify-content: center; margin-top: 20px;">
-        Generate Cover Letter
+        <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Cover Letter
     </button>
+
+    <!-- Animated Loading Card -->
+    <div id="loadingCard" class="loading-state" style="display: none; margin-top: 30px;">
+        <div class="loader-spinner-wrapper">
+            <div class="ai-pulse-ring"></div>
+            <i class="fa-solid fa-pen-nib loader-icon"></i>
+        </div>
+        <h3 id="loaderTitle" class="loader-title">Crafting Your Cover Letter...</h3>
+        <p id="loaderSubtitle" class="loader-subtitle">Analyzing achievements and experience...</p>
+        
+        <div class="loader-progress-track">
+            <div id="loaderProgressBar" class="loader-progress-bar"></div>
+        </div>
+        
+        <div class="loader-steps">
+            <span class="step-pill active" id="step1"><i class="fa-solid fa-file-lines"></i> 1. Parse</span>
+            <span class="step-pill" id="step2"><i class="fa-solid fa-wand-magic-sparkles"></i> 2. Write Draft</span>
+            <span class="step-pill" id="step3"><i class="fa-solid fa-check-double"></i> 3. Polish Tone</span>
+        </div>
+    </div>
 
     <!-- Results Section -->
     <div class="results-container" id="resultsContainer">
@@ -183,21 +203,64 @@
         }
 
         const btn = document.getElementById('analyzeBtn');
-        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Writing...`;
+        const loadingCard = document.getElementById('loadingCard');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const progressBar = document.getElementById('loaderProgressBar');
+        const subtitle = document.getElementById('loaderSubtitle');
+        const step1 = document.getElementById('step1');
+        const step2 = document.getElementById('step2');
+        const step3 = document.getElementById('step3');
+
         btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Writing Letter...`;
+        resultsContainer.style.display = 'none';
+        loadingCard.style.display = 'block';
+
+        progressBar.style.width = '20%';
+        subtitle.textContent = "Parsing candidate background and achievements...";
+        step1.className = 'step-pill active';
+        step2.className = 'step-pill';
+        step3.className = 'step-pill';
+
+        let progress = 20;
+        const timer = setInterval(() => {
+            progress = Math.min(progress + 15, 88);
+            progressBar.style.width = progress + '%';
+
+            if (progress >= 45 && progress < 75) {
+                subtitle.textContent = "Generating tailored pitch with Gemini AI...";
+                step1.className = 'step-pill done';
+                step2.className = 'step-pill active';
+            } else if (progress >= 75) {
+                subtitle.textContent = "Polishing hook, narrative and call-to-action...";
+                step2.className = 'step-pill done';
+                step3.className = 'step-pill active';
+            }
+        }, 900);
 
         try {
             const response = await generateCoverLetter(selectedFile, title, company);
             const data = response.data || response;
 
-            document.getElementById('resultsContainer').style.display = 'block';
-            document.getElementById('coverLetterText').textContent = data.cover_letter;
-            document.getElementById('wordCount').textContent = `${data.word_count} words`;
+            clearInterval(timer);
+            progressBar.style.width = '100%';
+            step3.className = 'step-pill done';
+            subtitle.textContent = "Letter ready!";
+
+            setTimeout(() => {
+                loadingCard.style.display = 'none';
+                resultsContainer.style.display = 'block';
+                document.getElementById('coverLetterText').textContent = data.cover_letter;
+                document.getElementById('wordCount').textContent = `${data.word_count || ''} words`;
+                resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 350);
 
         } catch (error) {
+            clearInterval(timer);
+            loadingCard.style.display = 'none';
             alert("Error: " + error.message);
         } finally {
-            btn.innerHTML = `Generate Cover Letter`;
+            btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> Generate Cover Letter`;
             btn.disabled = false;
         }
     });

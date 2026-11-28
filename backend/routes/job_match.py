@@ -40,16 +40,34 @@ async def job_match(
 
     result = run_job_match_agent(resume_text, job_description)
 
+    # Normalize response keys so frontend gets both naming conventions
+    comp_score = result.get("compatibility_score", 0)
+    matched = result.get("matched_requirements", [])
+    missing = result.get("missing_requirements", [])
+    recommendation = result.get("recommendation", "")
+    label = result.get("label", "Match")
+
+    normalized_data = {
+        "compatibility_score": comp_score,
+        "match_percentage": comp_score,
+        "matched_requirements": matched,
+        "found_skills": matched,
+        "missing_requirements": missing,
+        "missing_skills": missing,
+        "recommendation": recommendation,
+        "summary": recommendation,
+        "label": label
+    }
+
     # Save to history if logged in
     if current_user:
         try:
-            score = result.get("compatibility_score")
             history_record = models.ScanHistory(
                 user_id=current_user.id,
                 filename=file.filename,
                 scan_type="job_match",
-                match_percent=float(score) if score is not None else None,
-                full_result=json.dumps(result)
+                match_percent=float(comp_score) if comp_score is not None else None,
+                full_result=json.dumps(normalized_data)
             )
             db.add(history_record)
             db.commit()
@@ -58,5 +76,5 @@ async def job_match(
 
     return {
         "success": True,
-        "data": result
+        "data": normalized_data
     }

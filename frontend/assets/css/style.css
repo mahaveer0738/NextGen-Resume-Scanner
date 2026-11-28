@@ -712,3 +712,130 @@ button { cursor: pointer; border: none; outline: none; background: none; font-fa
     background: rgba(18, 184, 134, 0.08);
     color: var(--primary);
 }
+
+/* =========================================
+   ANIMATED AI LOADING EXPERIENCE
+========================================= */
+.loading-state {
+    background: linear-gradient(135deg, #f0fdf4 0%, #f5f3ff 100%);
+    border: 2px dashed #a7f3d0;
+    border-radius: 16px;
+    padding: 35px 25px;
+    text-align: center;
+    animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.loader-spinner-wrapper {
+    position: relative;
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ai-pulse-ring {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 3px solid #10b981;
+    animation: pulseWave 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulseWave {
+    0% { transform: scale(0.85); opacity: 0.9; }
+    50% { transform: scale(1.2); opacity: 0.3; }
+    100% { transform: scale(0.85); opacity: 0.9; }
+}
+
+.loader-icon {
+    font-size: 28px;
+    color: #10b981;
+    animation: spinGently 6s linear infinite;
+}
+
+@keyframes spinGently {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.loader-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 6px;
+}
+
+.loader-subtitle {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 20px;
+    min-height: 20px;
+    transition: opacity 0.3s ease;
+}
+
+.loader-progress-track {
+    width: 100%;
+    max-width: 420px;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    margin: 0 auto 20px;
+    overflow: hidden;
+}
+
+.loader-progress-bar {
+    height: 100%;
+    width: 15%;
+    background: linear-gradient(90deg, #10b981, #8b5cf6);
+    border-radius: 999px;
+    transition: width 0.4s ease;
+    animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+    0% { filter: brightness(1); }
+    50% { filter: brightness(1.25); }
+    100% { filter: brightness(1); }
+}
+
+.loader-steps {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.step-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #ffffff;
+    color: #94a3b8;
+    border: 1px solid #e2e8f0;
+    transition: all 0.3s ease;
+}
+
+.step-pill.active {
+    background: #ecfdf5;
+    color: #059669;
+    border-color: #6ee7b7;
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.15);
+}
+
+.step-pill.done {
+    background: #f1f5f9;
+    color: #475569;
+    border-color: #cbd5e1;
+}

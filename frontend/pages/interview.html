@@ -147,8 +147,28 @@
     </div>
 
     <button id="analyzeBtn" class="primary-btn large-btn" style="width: 100%; justify-content: center; margin-top: 20px;">
-        Generate Questions
+        <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Questions
     </button>
+
+    <!-- Animated Loading Card -->
+    <div id="loadingCard" class="loading-state" style="display: none; margin-top: 30px;">
+        <div class="loader-spinner-wrapper">
+            <div class="ai-pulse-ring"></div>
+            <i class="fa-solid fa-comments loader-icon"></i>
+        </div>
+        <h3 id="loaderTitle" class="loader-title">Generating Interview Simulation...</h3>
+        <p id="loaderSubtitle" class="loader-subtitle">Reviewing candidate projects and technical stack...</p>
+        
+        <div class="loader-progress-track">
+            <div id="loaderProgressBar" class="loader-progress-bar"></div>
+        </div>
+        
+        <div class="loader-steps">
+            <span class="step-pill active" id="step1"><i class="fa-solid fa-laptop-code"></i> 1. Technical</span>
+            <span class="step-pill" id="step2"><i class="fa-solid fa-users"></i> 2. Behavioral</span>
+            <span class="step-pill" id="step3"><i class="fa-solid fa-compass"></i> 3. Situational</span>
+        </div>
+    </div>
 
     <!-- Results Section -->
     <div class="results-container" id="resultsContainer">
@@ -191,41 +211,85 @@
         }
 
         const btn = document.getElementById('analyzeBtn');
-        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Generating...`;
+        const loadingCard = document.getElementById('loadingCard');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const progressBar = document.getElementById('loaderProgressBar');
+        const subtitle = document.getElementById('loaderSubtitle');
+        const step1 = document.getElementById('step1');
+        const step2 = document.getElementById('step2');
+        const step3 = document.getElementById('step3');
+
         btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Formulating Questions...`;
+        resultsContainer.style.display = 'none';
+        loadingCard.style.display = 'block';
+
+        progressBar.style.width = '20%';
+        subtitle.textContent = "Analyzing candidate stack & target job requirements...";
+        step1.className = 'step-pill active';
+        step2.className = 'step-pill';
+        step3.className = 'step-pill';
+
+        let progress = 20;
+        const timer = setInterval(() => {
+            progress = Math.min(progress + 15, 88);
+            progressBar.style.width = progress + '%';
+
+            if (progress >= 45 && progress < 75) {
+                subtitle.textContent = "Crafting role-specific technical & behavioral questions...";
+                step1.className = 'step-pill done';
+                step2.className = 'step-pill active';
+            } else if (progress >= 75) {
+                subtitle.textContent = "Developing answer strategies and context pointers...";
+                step2.className = 'step-pill done';
+                step3.className = 'step-pill active';
+            }
+        }, 900);
 
         try {
             const response = await generateInterviewQuestions(selectedFile, title);
             const data = response.data || response;
 
-            document.getElementById('resultsContainer').style.display = 'block';
-            
-            const renderQuestions = (containerId, questions) => {
-                const container = document.getElementById(containerId);
-                container.innerHTML = '';
-                if (!questions || questions.length === 0) {
-                    container.innerHTML = '<p>No questions generated.</p>';
-                    return;
-                }
-                questions.forEach((q, index) => {
-                    container.innerHTML += `
-                        <div class="question-card">
-                            <h4><span class="q-icon">Q${index+1}</span> ${q.question}</h4>
-                            <p><strong>Context from Resume:</strong> ${q.context_from_resume}</p>
-                            <p style="margin-top: 8px;"><strong>How to answer:</strong> ${q.suggested_answer_strategy}</p>
-                        </div>
-                    `;
-                });
-            };
+            clearInterval(timer);
+            progressBar.style.width = '100%';
+            step3.className = 'step-pill done';
+            subtitle.textContent = "Questions ready!";
 
-            renderQuestions('technicalQ', data.technical_questions);
-            renderQuestions('behavioralQ', data.behavioral_questions);
-            renderQuestions('situationalQ', data.situational_questions);
+            setTimeout(() => {
+                loadingCard.style.display = 'none';
+                resultsContainer.style.display = 'block';
+                
+                const renderQuestions = (containerId, questions) => {
+                    const container = document.getElementById(containerId);
+                    container.innerHTML = '';
+                    if (!questions || questions.length === 0) {
+                        container.innerHTML = '<p>No questions generated.</p>';
+                        return;
+                    }
+                    questions.forEach((q, index) => {
+                        container.innerHTML += `
+                            <div class="question-card">
+                                <h4><span class="q-icon">Q${index+1}</span> ${q.question}</h4>
+                                <p><strong>Context from Resume:</strong> ${q.context_from_resume}</p>
+                                <p style="margin-top: 8px;"><strong>How to answer:</strong> ${q.suggested_answer_strategy}</p>
+                            </div>
+                        `;
+                    });
+                };
+
+                renderQuestions('technicalQ', data.technical_questions);
+                renderQuestions('behavioralQ', data.behavioral_questions);
+                renderQuestions('situationalQ', data.situational_questions);
+
+                resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 350);
 
         } catch (error) {
+            clearInterval(timer);
+            loadingCard.style.display = 'none';
             alert("Error: " + error.message);
         } finally {
-            btn.innerHTML = `Generate Questions`;
+            btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> Generate Questions`;
             btn.disabled = false;
         }
     });

@@ -107,19 +107,61 @@ function validateFile(file) {
         return;
     }
 
-    fileName.innerHTML = `✓ ${file.name} selected. Uploading to LangGraph Agents... <i class="fa-solid fa-spinner fa-spin"></i>`;
+    // Animated loading experience inside uploadCard
+    uploadCard.innerHTML = `
+        <div class="loader-spinner-wrapper" style="margin-top: 10px;">
+            <div class="ai-pulse-ring"></div>
+            <i class="fa-solid fa-wand-magic-sparkles loader-icon"></i>
+        </div>
+        <h4 style="font-weight: 700; font-size: 18px; margin-bottom: 6px; color: #1e293b;">Analyzing ${file.name}</h4>
+        <p id="mainUploadStatus" style="color: #64748b; font-size: 14px; min-height: 22px;">Building RAG embeddings & parsing resume...</p>
+        <div class="loader-progress-track" style="margin: 15px auto 10px; max-width: 320px;">
+            <div id="mainUploadProgress" class="loader-progress-bar" style="width: 20%;"></div>
+        </div>
+    `;
+
+    const statusP = document.getElementById("mainUploadStatus");
+    const progBar = document.getElementById("mainUploadProgress");
+    let pct = 20;
+
+    const interval = setInterval(() => {
+        pct = Math.min(pct + 18, 90);
+        if (progBar) progBar.style.width = pct + "%";
+
+        if (statusP) {
+            if (pct >= 40 && pct < 65) {
+                statusP.textContent = "Extracting technical skills & running Groq AI analysis...";
+            } else if (pct >= 65 && pct < 85) {
+                statusP.textContent = "Generating tailored recommendations with Gemini...";
+            } else if (pct >= 85) {
+                statusP.textContent = "Finalizing ATS scores & finding live job matches...";
+            }
+        }
+    }, 1000);
     
     // Call the API
     analyzeResume(file)
         .then(data => {
+            clearInterval(interval);
+            if (progBar) progBar.style.width = "100%";
+            if (statusP) statusP.textContent = "Analysis complete! Redirecting...";
+            
             // Save results to session storage for the results page
             sessionStorage.setItem('resumeAnalysisResults', JSON.stringify(data));
             // Redirect to results dashboard
-            window.location.href = 'pages/results.html';
+            setTimeout(() => {
+                window.location.href = 'pages/results.html';
+            }, 400);
         })
         .catch(err => {
+            clearInterval(interval);
             console.error(err);
-            fileName.innerHTML = `❌ Error: ${err.message}`;
+            uploadCard.innerHTML = `
+                <div style="padding: 20px; text-align: center;">
+                    <p style="color: #ef4444; font-weight: 600; margin-bottom: 12px;">❌ Error: ${err.message}</p>
+                    <button class="primary-btn small-btn" onclick="location.reload()">Try Again</button>
+                </div>
+            `;
         });
 }
 

@@ -115,6 +115,131 @@
             background: rgba(239, 68, 68, 0.1);
             color: #ef4444;
         }
+
+        /* ── Modern Animated Loading State ── */
+        .loading-state {
+            background: linear-gradient(135deg, #f0fdf4 0%, #f5f3ff 100%);
+            border: 2px dashed #a7f3d0;
+            border-radius: 16px;
+            padding: 35px 25px;
+            text-align: center;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .loader-spinner-wrapper {
+            position: relative;
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ai-pulse-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 3px solid #10b981;
+            animation: pulseWave 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes pulseWave {
+            0% { transform: scale(0.85); opacity: 0.9; }
+            50% { transform: scale(1.2); opacity: 0.3; }
+            100% { transform: scale(0.85); opacity: 0.9; }
+        }
+
+        .loader-icon {
+            font-size: 28px;
+            color: #10b981;
+            animation: spinGently 6s linear infinite;
+        }
+
+        @keyframes spinGently {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .loader-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 6px;
+        }
+
+        .loader-subtitle {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 20px;
+            min-height: 20px;
+            transition: opacity 0.3s ease;
+        }
+
+        .loader-progress-track {
+            width: 100%;
+            max-width: 420px;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            margin: 0 auto 20px;
+            overflow: hidden;
+        }
+
+        .loader-progress-bar {
+            height: 100%;
+            width: 10%;
+            background: linear-gradient(90deg, #10b981, #8b5cf6);
+            border-radius: 999px;
+            transition: width 0.4s ease;
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { filter: brightness(1); }
+            50% { filter: brightness(1.25); }
+            100% { filter: brightness(1); }
+        }
+
+        .loader-steps {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .step-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #ffffff;
+            color: #94a3b8;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .step-pill.active {
+            background: #ecfdf5;
+            color: #059669;
+            border-color: #6ee7b7;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.15);
+        }
+
+        .step-pill.done {
+            background: #f1f5f9;
+            color: #475569;
+            border-color: #cbd5e1;
+        }
     </style>
 </head>
 <body>
@@ -155,8 +280,28 @@
     </div>
 
     <button id="analyzeBtn" class="primary-btn large-btn" style="width: 100%; justify-content: center; margin-top: 20px;">
-        Analyze Match
+        <i class="fa-solid fa-wand-magic-sparkles"></i> Analyze Match
     </button>
+
+    <!-- Animated Loading Card -->
+    <div id="loadingCard" class="loading-state" style="display: none; margin-top: 30px;">
+        <div class="loader-spinner-wrapper">
+            <div class="ai-pulse-ring"></div>
+            <i class="fa-solid fa-wand-magic-sparkles loader-icon"></i>
+        </div>
+        <h3 id="loaderTitle" class="loader-title">AI Matching in Progress...</h3>
+        <p id="loaderSubtitle" class="loader-subtitle">Reading and extracting candidate experience...</p>
+        
+        <div class="loader-progress-track">
+            <div id="loaderProgressBar" class="loader-progress-bar"></div>
+        </div>
+        
+        <div class="loader-steps">
+            <span class="step-pill active" id="step1"><i class="fa-solid fa-file-lines"></i> 1. Parse Resume</span>
+            <span class="step-pill" id="step2"><i class="fa-solid fa-brain"></i> 2. Compare JD</span>
+            <span class="step-pill" id="step3"><i class="fa-solid fa-chart-pie"></i> 3. Score & Advise</span>
+        </div>
+    </div>
 
     <!-- Results Section -->
     <div class="results-container" id="resultsContainer">
@@ -205,36 +350,98 @@
         }
 
         const btn = document.getElementById('analyzeBtn');
-        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Analyzing Match...`;
+        const loadingCard = document.getElementById('loadingCard');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const progressBar = document.getElementById('loaderProgressBar');
+        const subtitle = document.getElementById('loaderSubtitle');
+        const step1 = document.getElementById('step1');
+        const step2 = document.getElementById('step2');
+        const step3 = document.getElementById('step3');
+
+        // Setup loading state
         btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Processing...`;
+        resultsContainer.style.display = 'none';
+        loadingCard.style.display = 'block';
+
+        progressBar.style.width = '20%';
+        subtitle.textContent = "Extracting text and technical experience from resume...";
+        step1.className = 'step-pill active';
+        step2.className = 'step-pill';
+        step3.className = 'step-pill';
+
+        // Animated progress steps while AI is thinking
+        let progress = 20;
+        const progressTimer = setInterval(() => {
+            progress = Math.min(progress + 15, 88);
+            progressBar.style.width = progress + '%';
+
+            if (progress >= 45 && progress < 75) {
+                subtitle.textContent = "Analyzing requirements with Groq (openai/gpt-oss-20b)...";
+                step1.className = 'step-pill done';
+                step2.className = 'step-pill active';
+            } else if (progress >= 75) {
+                subtitle.textContent = "Calculating alignment score and missing skills...";
+                step2.className = 'step-pill done';
+                step3.className = 'step-pill active';
+            }
+        }, 900);
 
         try {
             const response = await matchJob(selectedFile, jd);
-            const data = response.data;
+            const data = response.data || response;
 
-            // Show results
-            document.getElementById('resultsContainer').style.display = 'block';
-            document.getElementById('matchScore').textContent = data.match_percentage + '%';
-            document.getElementById('matchSummary').textContent = data.summary;
+            clearInterval(progressTimer);
+            progressBar.style.width = '100%';
+            step3.className = 'step-pill done';
+            subtitle.textContent = "Match complete!";
 
-            // Populate Found Skills
-            const foundContainer = document.getElementById('foundSkills');
-            foundContainer.innerHTML = '';
-            data.found_skills.forEach(skill => {
-                foundContainer.innerHTML += `<span class="tag found">${skill}</span>`;
-            });
+            // Small delay so user sees 100% completion
+            setTimeout(() => {
+                loadingCard.style.display = 'none';
+                resultsContainer.style.display = 'block';
 
-            // Populate Missing Skills
-            const missingContainer = document.getElementById('missingSkills');
-            missingContainer.innerHTML = '';
-            data.missing_skills.forEach(skill => {
-                missingContainer.innerHTML += `<span class="tag missing">${skill}</span>`;
-            });
+                // Robust score mapping
+                const score = data.match_percentage ?? data.compatibility_score ?? 0;
+                document.getElementById('matchScore').textContent = score + '%';
+                
+                const summary = data.summary || data.recommendation || "Comparison completed successfully.";
+                document.getElementById('matchSummary').textContent = summary;
+
+                // Safely render matched skills (handles both found_skills and matched_requirements)
+                const matchedList = data.found_skills || data.matched_requirements || [];
+                const foundContainer = document.getElementById('foundSkills');
+                foundContainer.innerHTML = '';
+                if (matchedList.length > 0) {
+                    matchedList.forEach(skill => {
+                        foundContainer.innerHTML += `<span class="tag found"><i class="fa-solid fa-check"></i> ${skill}</span>`;
+                    });
+                } else {
+                    foundContainer.innerHTML = '<span style="color:#94a3b8; font-size:13px;">No explicit skill overlap detected.</span>';
+                }
+
+                // Safely render missing skills (handles both missing_skills and missing_requirements)
+                const missingList = data.missing_skills || data.missing_requirements || [];
+                const missingContainer = document.getElementById('missingSkills');
+                missingContainer.innerHTML = '';
+                if (missingList.length > 0) {
+                    missingList.forEach(skill => {
+                        missingContainer.innerHTML += `<span class="tag missing"><i class="fa-solid fa-xmark"></i> ${skill}</span>`;
+                    });
+                } else {
+                    missingContainer.innerHTML = '<span style="color:#10b981; font-size:13px;">Great match! No major skills missing.</span>';
+                }
+
+                // Scroll smoothly down to results
+                resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 400);
 
         } catch (error) {
-            alert("Error analyzing match: " + error.message);
+            clearInterval(progressTimer);
+            loadingCard.style.display = 'none';
+            alert("Error analyzing match: " + (error.message || "Failed to connect to backend"));
         } finally {
-            btn.innerHTML = `Analyze Match`;
+            btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> Analyze Match`;
             btn.disabled = false;
         }
     });
