@@ -48,21 +48,23 @@ Respond ONLY with valid JSON:
 
     response_content = None
 
-    if GROQ_API_KEY and GROQ_MODEL:
-        try:
-            groq_llm = ChatGroq(model=GROQ_MODEL, groq_api_key=GROQ_API_KEY, temperature=0.3, request_timeout=15, max_retries=1)
-            response = groq_llm.invoke([HumanMessage(content=prompt)])
-            response_content = response.content
-        except Exception as e:
-            print(f"   ⚠️ Groq interview generation failed ({str(e)}), trying Gemini...")
-
-    if not response_content and GOOGLE_API_KEY:
+    # ── PRIMARY ENGINE: Google Gemini (Roleplay & Behavioral Interview Context) ──
+    if GOOGLE_API_KEY:
         try:
             gemini_llm = ChatGoogleGenerativeAI(model=GEMINI_MODEL, google_api_key=GOOGLE_API_KEY, temperature=0.3, request_timeout=15, max_retries=1)
             response = gemini_llm.invoke([HumanMessage(content=prompt)])
             response_content = response.content
         except Exception as e:
-            print(f"   ❌ Gemini interview generation failed: {str(e)}")
+            print(f"   ⚠️ Gemini interview generation failed ({str(e)}), trying Groq...")
+
+    # ── FALLBACK ENGINE: Groq (Llama-3.3) ──
+    if not response_content and GROQ_API_KEY and GROQ_MODEL:
+        try:
+            groq_llm = ChatGroq(model=GROQ_MODEL, groq_api_key=GROQ_API_KEY, temperature=0.3, request_timeout=15, max_retries=1)
+            response = groq_llm.invoke([HumanMessage(content=prompt)])
+            response_content = response.content
+        except Exception as e:
+            print(f"   ❌ Groq interview fallback failed: {str(e)}")
 
     if not response_content:
         return _fallback_interview(job_title)

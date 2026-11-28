@@ -22,18 +22,14 @@ import json
 import re
 
 
-def run_keyword_agent(resume_text: str, skills_context: str = "", use_ai: bool = False) -> dict:
+def run_keyword_agent(resume_text: str, skills_context: str = "", use_ai: bool = True) -> dict:
     """
     Analyzes keywords in the resume.
 
-    📌 OPTIMIZED (v2.1):
-       Uses fast heuristic keyword extraction by DEFAULT.
-       LLM is only called when use_ai=True (Deep AI Analysis mode).
-
-    Args:
-        resume_text    : Full resume text
-        skills_context : RAG-extracted skills section (optional)
-        use_ai         : If True, use LLM for enhanced analysis
+    📌 DUAL-MODEL ENGINE (Groq Primary):
+       Uses Groq (Llama-3.3) as the PRIMARY engine for ultra-fast
+       entity recognition and technical keyword extraction.
+       Falls back to Gemini, then to instant local heuristic.
     """
 
     # ── DEFAULT: Fast heuristic extraction (instant, no API needed) ──

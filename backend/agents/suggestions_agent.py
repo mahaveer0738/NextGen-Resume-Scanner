@@ -80,23 +80,8 @@ Respond ONLY with valid JSON:
 
     response_content = None
 
-    # Try Groq first for high-speed generation
-    if GROQ_API_KEY and GROQ_MODEL:
-        try:
-            groq_llm = ChatGroq(
-                model=GROQ_MODEL,
-                groq_api_key=GROQ_API_KEY,
-                temperature=0.4,
-                request_timeout=15,
-                max_retries=1
-            )
-            response = groq_llm.invoke([HumanMessage(content=prompt)])
-            response_content = response.content
-        except Exception as e:
-            print(f"   ⚠️ Groq suggestion generation failed ({str(e)}), falling back to Gemini...")
-
-    # Fallback to Google Gemini
-    if not response_content and GOOGLE_API_KEY:
+    # ── PRIMARY ENGINE: Google Gemini (Best for creative writing & personalized coaching) ──
+    if GOOGLE_API_KEY:
         try:
             gemini_llm = ChatGoogleGenerativeAI(
                 model=GEMINI_MODEL,
@@ -108,7 +93,22 @@ Respond ONLY with valid JSON:
             response = gemini_llm.invoke([HumanMessage(content=prompt)])
             response_content = response.content
         except Exception as e:
-            print(f"   ❌ Gemini suggestion fallback failed: {str(e)}")
+            print(f"   ⚠️ Gemini suggestion coaching failed ({str(e)}), trying Groq...")
+
+    # ── FALLBACK ENGINE: Groq (Llama-3.3) ──
+    if not response_content and GROQ_API_KEY and GROQ_MODEL:
+        try:
+            groq_llm = ChatGroq(
+                model=GROQ_MODEL,
+                groq_api_key=GROQ_API_KEY,
+                temperature=0.4,
+                request_timeout=15,
+                max_retries=1
+            )
+            response = groq_llm.invoke([HumanMessage(content=prompt)])
+            response_content = response.content
+        except Exception as e:
+            print(f"   ⚠️ Groq suggestion fallback failed: {str(e)}")
 
     if not response_content:
         result = _fallback_suggestions(ats_score)

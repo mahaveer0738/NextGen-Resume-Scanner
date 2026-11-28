@@ -24,21 +24,14 @@ import json
 import re
 
 
-def run_ats_agent(resume_text: str, use_ai: bool = False) -> dict:
+def run_ats_agent(resume_text: str, use_ai: bool = True) -> dict:
     """
     Analyzes the resume for ATS compatibility.
 
-    📌 OPTIMIZED (v2.1):
-       Uses fast heuristic scoring by DEFAULT.
-       LLM is only called when use_ai=True (Deep AI Analysis mode).
-       This eliminates rate-limit errors and reduces pipeline time.
-
-    Args:
-        resume_text : Plain text extracted from the resume
-        use_ai      : If True, use LLM for enhanced analysis (optional)
-
-    Returns:
-        A dict with overall_score, breakdown, label, and summary
+    📌 DUAL-MODEL ENGINE (Groq Primary):
+       Uses Groq (Llama-3.3) as the PRIMARY analytical engine for
+       sub-second ATS scoring and structured breakdown.
+       Falls back to Gemini, then to instant local heuristic.
     """
 
     # ── DEFAULT: Fast heuristic scoring (instant, no API needed) ──
