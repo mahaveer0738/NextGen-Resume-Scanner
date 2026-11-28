@@ -1,4 +1,4 @@
-# 🚀 NextGen Resume Scanner (v2.2)
+# 🚀 NextGen Resume Scanner (v2.3)
 
 <div align="center">
   <img src="https://img.shields.io/badge/Python-3.12-blue?style=for-the-badge&logo=python" alt="Python">
@@ -6,12 +6,29 @@
   <img src="https://img.shields.io/badge/LangGraph-Agentic_AI-orange?style=for-the-badge" alt="LangGraph">
   <img src="https://img.shields.io/badge/Groq-LPU_Inference-f55036?style=for-the-badge" alt="Groq">
   <img src="https://img.shields.io/badge/Direct_ATS-Engine-10b981?style=for-the-badge" alt="ATS Engine">
+  <img src="https://img.shields.io/badge/UI_Animations-Laser_Scan_&_Counters-8b5cf6?style=for-the-badge" alt="UI Animations">
   <img src="https://img.shields.io/badge/JWT-Authentication-purple?style=for-the-badge" alt="JWT">
 </div>
 
 <br/>
 
-An advanced, high-speed multi-agent AI resume analyzer built with **LangGraph** and powered by **Groq LPU Inference**. Unlike standard resume parsers that rely on slow, monolithic LLM calls prone to rate-limiting and timeouts, this project uses an optimized **Parallel Agentic Workflow** combining local RAG embeddings, direct ATS structural scoring, and live web research tools to deliver comprehensive, actionable career insights in seconds.
+An advanced, high-speed multi-agent AI resume analyzer built with **LangGraph** and powered by **Groq LPU Inference**. Unlike standard resume parsers that rely on slow, monolithic LLM calls prone to rate-limiting and timeouts, this project uses an optimized **Parallel Agentic Workflow** combining local RAG embeddings, direct ATS structural scoring, and live web research tools to deliver comprehensive, actionable career insights in seconds with a beautiful, modern animated user interface.
+
+---
+
+## 🎨 Interactive Animated UI & Scanning Experience (v2.3)
+
+We've completely overhauled the user experience with cutting-edge visual feedback and smooth animations:
+
+| Feature | Description |
+| :--- | :--- |
+| **⚡ Holographic Laser Scanner** | Active document preview with a pulsing neon emerald-cyan laser beam traversing up and down across the document during AI parsing. |
+| **🔄 4-Stage Multi-Agent Tracker** | Live progress bar and step indicators synchronized with the LangGraph pipeline (*RAG Vectors* ➔ *Groq ATS Scorer* ➔ *Keywords* ➔ *Live Jobs & Market*). |
+| **📈 Dynamic Numerical Counters** | Smooth cubic-bezier ease-out counting animation ticking the overall ATS score, match rates, and found keyword counts up from `0` to final values. |
+| **⭕ Animated Conic Score Gauge** | Circular ATS score gauge smoothly fills in real-time in sync with the score counter, dynamically switching color palette (Emerald for >70, Crimson for <50). |
+| **📊 Expanding Category Breakdown Bars** | Category bars (Formatting, Contact Info, Quantified Impact, Experience) slide open from `0%` to their target percentages with CSS bezier transitions. |
+| **🍱 Staggered Bento Grid Entrance** | All Bento Box diagnostic cards slide and pop into position with staggered entrance animations upon dashboard load. |
+| **✨ Tool Suite Loading States** | Dedicated pulsing AI rings and multi-step progress indicators across **Job Matcher**, **Cover Letter Generator**, and **Interview Prep**. |
 
 ---
 
@@ -26,14 +43,15 @@ Explore our video demonstrations showing the powerful capabilities of the NextGe
 
 ---
 
-## 🆕 Recent Updates (v2.2 Architecture Polish)
+## 🆕 Recent Updates (v2.3 Architecture & UX Polish)
 
-- **Pure High-Speed Groq Engine**: Powered by Groq's dedicated LPU hardware (`openai/gpt-oss-20b`) delivering sub-second response times (>300 tokens/sec) and zero 504 deadline timeouts.
-- **Direct ATS Structural Engine**: Built-in deterministic ATS scoring evaluating contact information, quantified impact metrics, formatting standards, and keyword density.
-- **3-Way Parallel Fan-Out in LangGraph**: ATS scoring, skill extraction, and personalized coaching run concurrently at the exact same moment.
-- **Persistent Scan History & JWT Auth**: Full user accounts, encrypted passwords, JWT token sessions, and persistent SQLite scan history.
-- **Instant Hash Caching**: Content-hash MD5 caching returns instant analysis results (< 0.05s) for identical resumes.
-- **Animated Loading Experience**: Interactive 3-step progress tickers and scanning animations across all tool pages.
+- **🎨 High-Tech Holographic Laser Scanner**: Replaced basic loading spinners with an animated laser sweep and 4-stage pipeline progress tracking.
+- **⚡ Pure High-Speed Groq Engine**: Powered by Groq's dedicated LPU hardware (`openai/gpt-oss-20b`) delivering sub-second response times (>300 tokens/sec) and zero 504 deadline timeouts.
+- **📊 Animated Score Dashboard**: Added easing number tickers, animated circular gauge fill, expanding category progress bars, and staggered Bento Box card pop-in.
+- **🔢 Direct ATS Structural Engine**: Built-in deterministic ATS scoring evaluating contact information, quantified impact metrics, formatting standards, and keyword density.
+- **🔀 3-Way Parallel Fan-Out in LangGraph**: ATS scoring, skill extraction, and personalized coaching run concurrently at the exact same moment.
+- **🛡️ Persistent Scan History & JWT Auth**: Full user accounts, encrypted passwords, JWT token sessions, and persistent SQLite scan history.
+- **⚡ Instant Hash Caching**: Content-hash MD5 caching returns instant analysis results (< 0.05s) for identical resumes.
 
 ---
 

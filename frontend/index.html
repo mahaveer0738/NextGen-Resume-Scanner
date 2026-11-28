@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ResumeAI - Free AI Resume Checker</title>
-    
+
     <link rel="stylesheet" href="assets/css/style.css?v=3.2">
 
     <!-- Google Font -->
@@ -15,6 +16,7 @@
     <!-- Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
+
 <body>
 
     <!-- ================= NAVBAR ================= -->
@@ -27,7 +29,8 @@
             <a href="#hero">Home</a>
             <a href="#features">Tools</a>
             <a href="#about">About</a>
-            <a href="pages/history.html" id="historyNavLink" style="display:none;"><i class="fa-solid fa-clock-rotate-left"></i> History</a>
+            <a href="pages/history.html" id="historyNavLink" style="display:none;"><i
+                    class="fa-solid fa-clock-rotate-left"></i> History</a>
         </nav>
         <div class="nav-buttons" id="navButtons">
             <!-- Updated by auth.js based on login state -->
@@ -50,7 +53,8 @@
                     <span class="gradient-text">good enough?</span>
                 </h1>
                 <p class="hero-subtitle">
-                    A free and fast AI resume checker doing 27 crucial checks to ensure your resume's content, layout, and design are perfectly tailored to pass ATS systems and land you interviews.
+                    A free and fast AI resume checker doing 27 crucial checks to ensure your resume's content, layout,
+                    and design are perfectly tailored to pass ATS systems and land you interviews.
                 </p>
 
                 <div class="upload-dropzone" id="uploadDropzone">
@@ -61,7 +65,7 @@
                             Upload Your Resume
                         </button>
                     </div>
-                    
+
                     <div id="fileSelectedState" style="display: none;">
                         <i class="fa-solid fa-file-pdf file-icon"></i>
                         <p id="uploadedFileName" class="uploaded-filename">resume.pdf</p>
@@ -82,24 +86,27 @@
                         </div>
                         <h3 class="scanning-title" id="scanTitle">Analyzing Resume with AI</h3>
                         <p class="scanning-status" id="scanStatus">Initializing LangGraph multi-agent pipeline...</p>
-                        
+
                         <div class="loader-progress-track">
                             <div class="loader-progress-bar" id="scanProgressBar" style="width: 15%;"></div>
                         </div>
 
                         <div class="loader-steps" id="scanSteps">
-                            <span class="step-pill active" id="step1"><i class="fa-solid fa-layer-group"></i> RAG Vectors</span>
+                            <span class="step-pill active" id="step1"><i class="fa-solid fa-layer-group"></i> RAG
+                                Vectors</span>
                             <span class="step-pill" id="step2"><i class="fa-solid fa-robot"></i> Groq ATS</span>
                             <span class="step-pill" id="step3"><i class="fa-solid fa-key"></i> Keywords</span>
                             <span class="step-pill" id="step4"><i class="fa-solid fa-globe"></i> Live Jobs</span>
                         </div>
                     </div>
 
-                    <input type="file" id="resumeInput" accept=".pdf,.doc,.docx" hidden onchange="handleFileUpload(this)">
+                    <input type="file" id="resumeInput" accept=".pdf,.doc,.docx" hidden
+                        onchange="handleFileUpload(this)">
                 </div>
-                
+
                 <p class="privacy-note">
-                    <i class="fa-solid fa-lock"></i> We never share your data with 3rd parties or use it for AI model training.
+                    <i class="fa-solid fa-lock"></i> We never share your data with 3rd parties or use it for AI model
+                    training.
                 </p>
             </div>
 
@@ -112,14 +119,15 @@
                                 <div class="premium-info">
                                     <span class="p-role">Frontend-developer</span>
                                     <h3 class="p-name">Alex Smith</h3>
-                                    <p class="p-bio">Creative frontend developer with a passion for building beautiful, scalable web applications.</p>
+                                    <p class="p-bio">Creative frontend developer with a passion for building beautiful,
+                                        scalable web applications.</p>
                                     <div class="p-actions">
                                         <button class="p-btn">Download CV</button>
                                         <button class="p-btn outline">Contact</button>
                                     </div>
                                 </div>
                             </div>
-                            
+
                             <div class="p-section-header">What I Do</div>
                             <div class="p-grid">
                                 <div class="p-card">
@@ -169,7 +177,8 @@
                 </div>
                 <h3>ATS Resume Checker</h3>
                 <p>Get an instant ATS score and discover exactly what recruiters are looking for.</p>
-                <a href="#" onclick="scrollToUpload(); return false;" class="feature-link">Analyze <i class="fa-solid fa-arrow-right"></i></a>
+                <a href="#" onclick="scrollToUpload(); return false;" class="feature-link">Analyze <i
+                        class="fa-solid fa-arrow-right"></i></a>
             </div>
 
             <!-- Tool 2 -->
@@ -179,7 +188,8 @@
                 </div>
                 <h3>Job Match Analyzer</h3>
                 <p>Compare your resume with a job description and see your compatibility score.</p>
-                <a href="pages/job_match.html" class="feature-link">Match Job <i class="fa-solid fa-arrow-right"></i></a>
+                <a href="pages/job_match.html" class="feature-link">Match Job <i
+                        class="fa-solid fa-arrow-right"></i></a>
             </div>
 
             <!-- Tool 3 -->
@@ -189,7 +199,8 @@
                 </div>
                 <h3>AI Suggestions</h3>
                 <p>Get personalized improvement suggestions to make your bullet points stand out.</p>
-                <a href="#" onclick="scrollToUpload(); return false;" class="feature-link">Improve <i class="fa-solid fa-arrow-right"></i></a>
+                <a href="#" onclick="scrollToUpload(); return false;" class="feature-link">Improve <i
+                        class="fa-solid fa-arrow-right"></i></a>
             </div>
 
             <!-- Tool 4 -->
@@ -199,9 +210,10 @@
                 </div>
                 <h3>Keyword Optimizer</h3>
                 <p>Discover important missing keywords and optimize your resume for specific roles.</p>
-                <a href="#" onclick="scrollToUpload(); return false;" class="feature-link">Optimize <i class="fa-solid fa-arrow-right"></i></a>
+                <a href="#" onclick="scrollToUpload(); return false;" class="feature-link">Optimize <i
+                        class="fa-solid fa-arrow-right"></i></a>
             </div>
-            
+
             <!-- Tool 5 -->
             <div class="feature-card">
                 <div class="feature-icon icon-cyan">
@@ -219,7 +231,8 @@
                 </div>
                 <h3>Cover Letter Generator</h3>
                 <p>Automatically generate a personalized cover letter tailored to your dream job.</p>
-                <a href="pages/cover_letter.html" class="feature-link">Generate <i class="fa-solid fa-arrow-right"></i></a>
+                <a href="pages/cover_letter.html" class="feature-link">Generate <i
+                        class="fa-solid fa-arrow-right"></i></a>
             </div>
         </div>
     </section>
@@ -232,28 +245,34 @@
                 Built for the <span class="gradient-text">modern job seeker</span>
             </h2>
             <p style="max-width: 640px; margin: 0 auto 40px; color: #6b7280; font-size: 17px; line-height: 1.75;">
-                ResumeAI is an open-source, multi-agent AI platform that uses LangGraph, Google Gemini, and Groq Llama-3 to give you deep, actionable resume insights — not generic scores.
+                ResumeAI is an open-source, multi-agent AI platform that uses LangGraph, Google Gemini, and Groq Llama-3
+                to give you deep, actionable resume insights — not generic scores.
             </p>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; text-align: left;">
+            <div
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; text-align: left;">
                 <div style="background: white; border-radius: 16px; padding: 24px; border: 1px solid #e5e7eb;">
                     <div style="font-size: 28px; margin-bottom: 10px;">🤖</div>
                     <h4 style="margin-bottom: 6px;">LangGraph Pipeline</h4>
-                    <p style="color: #6b7280; font-size: 14px;">7 specialized AI agents run in parallel, analyzing every aspect of your resume simultaneously.</p>
+                    <p style="color: #6b7280; font-size: 14px;">7 specialized AI agents run in parallel, analyzing every
+                        aspect of your resume simultaneously.</p>
                 </div>
                 <div style="background: white; border-radius: 16px; padding: 24px; border: 1px solid #e5e7eb;">
                     <div style="font-size: 28px; margin-bottom: 10px;">🔒</div>
                     <h4 style="margin-bottom: 6px;">Privacy First</h4>
-                    <p style="color: #6b7280; font-size: 14px;">Your resume data is never shared or used to train any AI models. All processing is ephemeral.</p>
+                    <p style="color: #6b7280; font-size: 14px;">Your resume data is never shared or used to train any AI
+                        models. All processing is ephemeral.</p>
                 </div>
                 <div style="background: white; border-radius: 16px; padding: 24px; border: 1px solid #e5e7eb;">
                     <div style="font-size: 28px; margin-bottom: 10px;">💾</div>
                     <h4 style="margin-bottom: 6px;">History & Tracking</h4>
-                    <p style="color: #6b7280; font-size: 14px;">Log in to save every scan. Track your ATS score improvement over time across multiple resume versions.</p>
+                    <p style="color: #6b7280; font-size: 14px;">Log in to save every scan. Track your ATS score
+                        improvement over time across multiple resume versions.</p>
                 </div>
                 <div style="background: white; border-radius: 16px; padding: 24px; border: 1px solid #e5e7eb;">
                     <div style="font-size: 28px; margin-bottom: 10px;">🆓</div>
                     <h4 style="margin-bottom: 6px;">100% Free</h4>
-                    <p style="color: #6b7280; font-size: 14px;">All features are completely free. No premium tiers, no hidden limits. Just paste your API keys and go.</p>
+                    <p style="color: #6b7280; font-size: 14px;">All features are completely free. No premium tiers, no
+                        hidden limits. Just paste your API keys and go.</p>
                 </div>
             </div>
         </div>
@@ -263,4 +282,5 @@
     <script src="assets/js/auth.js?v=3.2"></script>
     <script src="assets/js/main.js?v=3.2"></script>
 </body>
+
 </html>
