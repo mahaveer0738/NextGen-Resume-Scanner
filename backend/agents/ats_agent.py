@@ -83,27 +83,13 @@ Respond ONLY with valid JSON in this exact format (no extra text):
                 model=GROQ_MODEL,
                 groq_api_key=GROQ_API_KEY,
                 temperature=0.2,
-                request_timeout=7,
+                request_timeout=8,
                 max_retries=1
             )
             response = groq_llm.invoke([HumanMessage(content=prompt)])
             response_content = response.content
         except Exception as e:
-            print(f"   ⚠️ Groq ATS scoring failed ({str(e)}), trying Gemini...")
-
-    if not response_content and GOOGLE_API_KEY:
-        try:
-            gemini_llm = ChatGoogleGenerativeAI(
-                model=GEMINI_MODEL,
-                google_api_key=GOOGLE_API_KEY,
-                temperature=0.3,
-                request_timeout=15,
-                max_retries=1
-            )
-            response = gemini_llm.invoke([HumanMessage(content=prompt)])
-            response_content = response.content
-        except Exception as e:
-            print(f"   ⚠️ Gemini ATS scoring failed: {str(e)}")
+            print(f"   ⚠️ Groq ATS scoring failed ({str(e)}), using instant heuristic...")
 
     if response_content:
         parsed = _parse_json_response(response_content)

@@ -49,23 +49,14 @@ Respond ONLY with valid JSON:
 
     response_content = None
 
-    # ── PRIMARY ENGINE: Google Gemini (Creative & Persuasive Writing) ──
-    if GOOGLE_API_KEY:
+    # ── PRIMARY ENGINE: Groq (Ultra-Fast LPU Inference — <2s) ──
+    if GROQ_API_KEY and GROQ_MODEL:
         try:
-            gemini_llm = ChatGoogleGenerativeAI(model=GEMINI_MODEL, google_api_key=GOOGLE_API_KEY, temperature=0.5, request_timeout=15, max_retries=1)
-            response = gemini_llm.invoke([HumanMessage(content=prompt)])
-            response_content = response.content
-        except Exception as e:
-            print(f"   ⚠️ Gemini cover letter generation failed ({str(e)}), falling back to Groq...")
-
-    # ── FALLBACK ENGINE: Groq (Llama-3.3) ──
-    if not response_content and GROQ_API_KEY and GROQ_MODEL:
-        try:
-            groq_llm = ChatGroq(model=GROQ_MODEL, groq_api_key=GROQ_API_KEY, temperature=0.5, request_timeout=15, max_retries=1)
+            groq_llm = ChatGroq(model=GROQ_MODEL, groq_api_key=GROQ_API_KEY, temperature=0.5, request_timeout=8, max_retries=1)
             response = groq_llm.invoke([HumanMessage(content=prompt)])
             response_content = response.content
         except Exception as e:
-            print(f"   ❌ Groq cover letter fallback failed: {str(e)}")
+            print(f"   ⚠️ Groq cover letter failed ({str(e)})...")
 
     if not response_content:
         return _fallback_cover_letter(job_title, company_name)

@@ -80,36 +80,20 @@ Respond ONLY with valid JSON:
 
     response_content = None
 
-    # ── PRIMARY ENGINE: Google Gemini (Best for creative writing & personalized coaching) ──
-    if GOOGLE_API_KEY:
-        try:
-            gemini_llm = ChatGoogleGenerativeAI(
-                model=GEMINI_MODEL,
-                google_api_key=GOOGLE_API_KEY,
-                temperature=0.4,
-                request_timeout=10,
-                max_output_tokens=700,
-                max_retries=1
-            )
-            response = gemini_llm.invoke([HumanMessage(content=prompt)])
-            response_content = response.content
-        except Exception as e:
-            print(f"   ⚠️ Gemini suggestion coaching failed ({str(e)}), trying Groq...")
-
-    # ── FALLBACK ENGINE: Groq (Ultra-fast failover) ──
-    if not response_content and GROQ_API_KEY and GROQ_MODEL:
+    # ── PRIMARY ENGINE: Groq (Ultra-Fast LPU Inference — <2s Response Time) ──
+    if GROQ_API_KEY and GROQ_MODEL:
         try:
             groq_llm = ChatGroq(
                 model=GROQ_MODEL,
                 groq_api_key=GROQ_API_KEY,
                 temperature=0.4,
-                request_timeout=7,
+                request_timeout=8,
                 max_retries=1
             )
             response = groq_llm.invoke([HumanMessage(content=prompt)])
             response_content = response.content
         except Exception as e:
-            print(f"   ⚠️ Groq suggestion fallback failed: {str(e)}")
+            print(f"   ⚠️ Groq suggestion generation failed ({str(e)})...")
 
     if not response_content:
         result = _fallback_suggestions(ats_score)
