@@ -24,16 +24,32 @@ import json
 import re
 
 
-def run_ats_agent(resume_text: str) -> dict:
+def run_ats_agent(resume_text: str, use_ai: bool = False) -> dict:
     """
     Analyzes the resume for ATS compatibility.
 
+    📌 OPTIMIZED (v2.1):
+       Uses fast heuristic scoring by DEFAULT.
+       LLM is only called when use_ai=True (Deep AI Analysis mode).
+       This eliminates rate-limit errors and reduces pipeline time.
+
     Args:
         resume_text : Plain text extracted from the resume
+        use_ai      : If True, use LLM for enhanced analysis (optional)
 
     Returns:
         A dict with overall_score, breakdown, label, and summary
     """
+
+    # ── DEFAULT: Fast heuristic scoring (instant, no API needed) ──
+    heuristic_result = _compute_heuristic_ats(resume_text)
+
+    if not use_ai:
+        print("   ⚡ ATS: Using fast heuristic scoring (instant)")
+        return heuristic_result
+
+    # ── OPTIONAL: AI-enhanced scoring (only when explicitly requested) ──
+    print("   🤖 ATS: Using AI-enhanced scoring...")
 
     prompt = f"""
 You are an expert ATS (Applicant Tracking System) analyzer.
@@ -68,7 +84,6 @@ Respond ONLY with valid JSON in this exact format (no extra text):
 
     response_content = None
 
-    # ── TRY 1: Groq (ultra fast) ──────────────────────────
     if GROQ_API_KEY and GROQ_MODEL:
         try:
             groq_llm = ChatGroq(
@@ -83,7 +98,6 @@ Respond ONLY with valid JSON in this exact format (no extra text):
         except Exception as e:
             print(f"   ⚠️ Groq ATS scoring failed ({str(e)}), trying Gemini...")
 
-    # ── TRY 2: Gemini fallback ───────────────────────────
     if not response_content and GOOGLE_API_KEY:
         try:
             gemini_llm = ChatGoogleGenerativeAI(
@@ -98,15 +112,14 @@ Respond ONLY with valid JSON in this exact format (no extra text):
         except Exception as e:
             print(f"   ⚠️ Gemini ATS scoring failed: {str(e)}")
 
-    # ── TRY 3: Parse response or use heuristic fallback ──
     if response_content:
         parsed = _parse_json_response(response_content)
         if parsed.get("overall_score", 0) > 0:
             return parsed
 
-    # ── HEURISTIC FALLBACK: Computes realistic score from actual resume text ──
-    print("   ℹ️ Using built-in ATS heuristic evaluation...")
-    return _compute_heuristic_ats(resume_text)
+    # If AI was requested but failed, return heuristic result
+    print("   ℹ️ AI unavailable, using heuristic result...")
+    return heuristic_result
 
 
 def _compute_heuristic_ats(text: str) -> dict:

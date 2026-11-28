@@ -1,8 +1,9 @@
 """
 ============================================================
-  routes/analyze.py  —  Resume Analysis API Endpoint (v2.1)
+  routes/analyze.py  —  Resume Analysis API Endpoint (v2.2)
 
-  📌 WHAT'S NEW IN v2.1?
+  📌 WHAT'S NEW IN v2.2?
+     - Resume hash caching: identical resumes return instant results
      - JWT authentication support (optional)
      - If user is logged in → save result to scan_history DB
      - If user is a guest   → still works, result not saved
@@ -19,6 +20,8 @@ from fastapi import APIRouter, UploadFile, File, HTTPException, Depends
 from sqlalchemy.orm import Session
 from typing import Optional
 import json
+import hashlib
+import time
 
 from agents.parser_agent import extract_text_from_file
 from graph.resume_graph import run_resume_analysis
@@ -28,6 +31,12 @@ import models
 from utils.auth_utils import get_optional_user
 
 router = APIRouter()
+
+# ── In-memory cache: resume text hash → analysis result ──
+# Avoids re-running the full pipeline for identical resumes.
+# Cleared on server restart. For production, use Redis or SQLite.
+_analysis_cache = {}
+_CACHE_MAX_SIZE = 50  # Keep last 50 unique resumes
 
 
 @router.post("/analyze")
@@ -42,9 +51,8 @@ async def analyze_resume(
     Accepts: A PDF or DOCX file upload
     Returns: JSON with ATS score, keywords, suggestions, jobs, etc.
 
-    If user is authenticated (JWT token provided):
-    - Saves the full result to scan_history table
-    - Returns scan_id in the response (for history lookup)
+    📌 v2.2: Uses content-hash caching — if the same resume text
+    was analyzed before, returns cached results instantly.
     """
 
     # ── STEP 1: Validate file size ──────────────────────
@@ -59,10 +67,27 @@ async def analyze_resume(
     # ── STEP 2: Extract text using Parser Agent ──────────
     resume_text = extract_text_from_file(file_bytes, file.filename)
 
-    # ── STEP 3: Run the LangGraph Pipeline ──────────────
-    result = run_resume_analysis(resume_text)
+    # ── STEP 3: Check cache (hash-based) ─────────────────
+    text_hash = hashlib.md5(resume_text.encode()).hexdigest()
+    cached = _analysis_cache.get(text_hash)
 
-    # ── STEP 4: Save to history if user is logged in ────
+    if cached:
+        print(f"   ⚡ Cache HIT — returning instant results (hash: {text_hash[:8]}...)")
+        result = cached
+    else:
+        # ── STEP 4: Run the LangGraph Pipeline ──────────────
+        start_time = time.time()
+        result = run_resume_analysis(resume_text)
+        elapsed = time.time() - start_time
+        print(f"   ⏱️ Pipeline completed in {elapsed:.1f}s")
+
+        # Store in cache (evict oldest if full)
+        if len(_analysis_cache) >= _CACHE_MAX_SIZE:
+            oldest_key = next(iter(_analysis_cache))
+            del _analysis_cache[oldest_key]
+        _analysis_cache[text_hash] = result
+
+    # ── STEP 5: Save to history if user is logged in ────
     scan_id = None
     if current_user:
         try:
@@ -90,11 +115,12 @@ async def analyze_resume(
             # Don't fail the whole request if history save fails
             db.rollback()
 
-    # ── STEP 5: Return JSON to the frontend ──────────────
+    # ── STEP 6: Return JSON to the frontend ──────────────
     response = {
         "success": True,
         "filename": file.filename,
-        "data": result
+        "data": result,
+        "cached": cached is not None
     }
 
     if current_user:

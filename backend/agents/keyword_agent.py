@@ -22,11 +22,29 @@ import json
 import re
 
 
-def run_keyword_agent(resume_text: str, skills_context: str = "") -> dict:
+def run_keyword_agent(resume_text: str, skills_context: str = "", use_ai: bool = False) -> dict:
     """
     Analyzes keywords in the resume.
-    Now accepts RAG skills context for focused analysis.
+
+    📌 OPTIMIZED (v2.1):
+       Uses fast heuristic keyword extraction by DEFAULT.
+       LLM is only called when use_ai=True (Deep AI Analysis mode).
+
+    Args:
+        resume_text    : Full resume text
+        skills_context : RAG-extracted skills section (optional)
+        use_ai         : If True, use LLM for enhanced analysis
     """
+
+    # ── DEFAULT: Fast heuristic extraction (instant, no API needed) ──
+    heuristic_result = _heuristic_keyword_extraction(resume_text)
+
+    if not use_ai:
+        print("   ⚡ Keywords: Using fast heuristic extraction (instant)")
+        return heuristic_result
+
+    # ── OPTIONAL: AI-enhanced extraction (only when explicitly requested) ──
+    print("   🤖 Keywords: Using AI-enhanced extraction...")
 
     rag_section = ""
     if skills_context and skills_context != resume_text:
@@ -93,13 +111,14 @@ Respond ONLY with valid JSON in this exact format:
         except Exception as e:
             print(f"   ❌ Gemini keyword fallback failed: {str(e)}")
 
-    if not response_content:
-        return _heuristic_keyword_extraction(resume_text)
+    if response_content:
+        parsed = _parse_json_response(response_content)
+        if parsed.get("found_keywords"):
+            return parsed
 
-    parsed = _parse_json_response(response_content)
-    if not parsed.get("found_keywords"):
-        return _heuristic_keyword_extraction(resume_text)
-    return parsed
+    # If AI was requested but failed, return heuristic result
+    print("   ℹ️ AI unavailable, using heuristic result...")
+    return heuristic_result
 
 
 def _heuristic_keyword_extraction(text: str) -> dict:

@@ -269,20 +269,38 @@ def critical_fixes_node(state: ResumeState) -> dict:
 
 def suggestions_node(state: ResumeState) -> dict:
     """
-    Node 3b: Suggestions
+    Node 3b: Suggestions (v2.1 OPTIMIZED)
 
-    📌 ALWAYS RUNS:
-       - If ATS score < 50: runs AFTER critical_fixes_node
-       - If ATS score >= 50: runs DIRECTLY after ats_node
-       Either way, suggestions are always generated.
+    📌 MERGED WITH CRITICAL FIXES:
+       When ATS score < 50, this node generates BOTH suggestions
+       AND critical fixes in a SINGLE LLM call. This saves 1 API call.
+       The critical_fixes_node is now skipped entirely.
 
     Reads:  state["resume_text"], state["ats_result"]
-    Writes: state["suggestions_result"]
+    Writes: state["suggestions_result"], optionally state["critical_fixes_result"]
     """
     print("💡 Suggestions Node: Generating improvement tips...")
     ats_score = state.get("ats_result", {}).get("overall_score", 50)
-    result = run_suggestions_agent(state["resume_text"], ats_score)
-    return {"suggestions_result": result}
+    needs_fixes = ats_score < ATS_CRITICAL_THRESHOLD
+
+    result = run_suggestions_agent(
+        state["resume_text"],
+        ats_score,
+        include_critical_fixes=needs_fixes
+    )
+
+    output = {"suggestions_result": result}
+
+    # If merged critical fixes were generated, extract them
+    if needs_fixes and result.get("critical_fixes"):
+        output["critical_fixes_result"] = {
+            "urgency_level": "CRITICAL",
+            "overall_diagnosis": f"Resume scored {ats_score}/100 — below ATS threshold.",
+            "critical_fixes": result["critical_fixes"],
+            "estimated_score_after_fixes": result.get("estimated_score_after_fixes", 78)
+        }
+
+    return output
 
 
 def web_research_node(state: ResumeState) -> dict:
@@ -411,18 +429,23 @@ def route_after_ats(state: ResumeState) -> str:
     """
     Conditional router: decides what happens after ATS analysis.
 
+    📌 OPTIMIZED (v2.1):
+       Critical fixes are now merged INTO the suggestions node's
+       single LLM call. So we ALWAYS go directly to suggestions_node.
+       The separate critical_fixes_node is kept in the graph for
+       compatibility but skipped by routing.
+
     Returns:
-        "critical_fixes_node" → if ATS score < 50 (urgent!)
-        "suggestions_node"    → if ATS score >= 50 (normal)
+        "suggestions_node" → always (fixes are merged into suggestions)
     """
     score = state.get("ats_result", {}).get("overall_score", 50)
 
     if score < ATS_CRITICAL_THRESHOLD:
-        print(f"   ⚠️ ATS Score {score} < {ATS_CRITICAL_THRESHOLD} → Routing to CRITICAL FIXES")
-        return "critical_fixes_node"
+        print(f"   ⚠️ ATS Score {score} < {ATS_CRITICAL_THRESHOLD} → Fixes will be included in suggestions")
     else:
-        print(f"   ✅ ATS Score {score} >= {ATS_CRITICAL_THRESHOLD} → Normal flow (skip fixes)")
-        return "suggestions_node"
+        print(f"   ✅ ATS Score {score} >= {ATS_CRITICAL_THRESHOLD} → Normal flow")
+
+    return "suggestions_node"
 
 
 # ═════════════════════════════════════════════

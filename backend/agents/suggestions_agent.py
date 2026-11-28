@@ -18,20 +18,45 @@ import json
 import re
 
 
-def run_suggestions_agent(resume_text: str, ats_score: int) -> dict:
+def run_suggestions_agent(resume_text: str, ats_score: int, include_critical_fixes: bool = False) -> dict:
     """
     Generates personalized improvement suggestions.
+    
+    📌 OPTIMIZED (v2.1):
+       When include_critical_fixes=True (ATS < 50), generates BOTH
+       suggestions AND critical fixes in a SINGLE LLM call instead
+       of two separate calls. Saves 1 API call.
 
     Args:
-        resume_text : Extracted resume text
-        ats_score   : The ATS score from ats_agent (used as context)
+        resume_text           : Extracted resume text
+        ats_score             : The ATS score from ats_agent
+        include_critical_fixes: If True, also generate critical fixes in same call
 
     Returns:
-        dict with a list of improvement suggestions
+        dict with suggestions list (and optionally critical_fixes)
     """
+
+    fixes_instruction = ""
+    fixes_json = ""
+    if include_critical_fixes:
+        fixes_instruction = f"""
+
+URGENT: This resume scored only {ats_score}/100 — it will be REJECTED by most ATS systems.
+In addition to suggestions, also generate 3 CRITICAL must-do fixes targeting the weakest areas."""
+        fixes_json = """,
+  "critical_fixes": [
+    {{
+      "section": "<formatting|keywords|contact_info|work_experience|education>",
+      "issue": "<what's wrong>",
+      "fix": "<specific action to take>",
+      "priority": "<P0-Must Fix|P1-Important>"
+    }}
+  ],
+  "estimated_score_after_fixes": <integer 65-90>"""
 
     prompt = f"""
 You are a professional resume coach. The resume below scored {ats_score}/100 on ATS.
+{fixes_instruction}
 
 RESUME:
 -------
@@ -49,7 +74,7 @@ Respond ONLY with valid JSON:
       "description": "<specific advice in 1-2 sentences>",
       "priority": "<High|Medium|Low>"
     }}
-  ]
+  ]{fixes_json}
 }}
 """
 
@@ -86,12 +111,44 @@ Respond ONLY with valid JSON:
             print(f"   ❌ Gemini suggestion fallback failed: {str(e)}")
 
     if not response_content:
-        return _fallback_suggestions(ats_score)
+        result = _fallback_suggestions(ats_score)
+        if include_critical_fixes:
+            result["critical_fixes"] = _fallback_critical_fixes_list(ats_score)
+            result["estimated_score_after_fixes"] = 78
+        return result
 
     parsed = _parse_json_response(response_content)
     if not parsed.get("suggestions"):
-        return _fallback_suggestions(ats_score)
+        result = _fallback_suggestions(ats_score)
+        if include_critical_fixes:
+            result["critical_fixes"] = _fallback_critical_fixes_list(ats_score)
+            result["estimated_score_after_fixes"] = 78
+        return result
     return parsed
+
+
+def _fallback_critical_fixes_list(score: int) -> list:
+    """Returns fallback critical fixes as a list (for merged response)."""
+    return [
+        {
+            "section": "work_experience",
+            "issue": "Missing quantified metrics and impact statements.",
+            "fix": "Rewrite bullets using XYZ formula: Accomplished [X] as measured by [Y], by doing [Z].",
+            "priority": "P0-Must Fix"
+        },
+        {
+            "section": "keywords",
+            "issue": "Low density of industry-standard tools and frameworks.",
+            "fix": "Add key technologies directly into project descriptions and skills header.",
+            "priority": "P0-Must Fix"
+        },
+        {
+            "section": "formatting",
+            "issue": "Section headers may not match standard ATS labels.",
+            "fix": "Use standard labels: 'Work Experience', 'Education', 'Technical Skills', 'Projects'.",
+            "priority": "P1-Important"
+        }
+    ]
 
 
 def _fallback_suggestions(ats_score: int) -> dict:

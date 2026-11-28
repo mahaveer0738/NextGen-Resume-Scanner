@@ -29,7 +29,7 @@ load_dotenv()
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "") 
 
 # The Gemini model to use for all agents
-GEMINI_MODEL = "gemini-3.8-flash"     # Standard free-tier Gemini model
+GEMINI_MODEL = "gemini-1.5-flash"     # Standard free-tier Gemini model
 
 # Your Groq API Key (get it free at https://console.groq.com/keys)
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
