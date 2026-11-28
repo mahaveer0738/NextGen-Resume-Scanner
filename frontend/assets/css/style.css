@@ -716,6 +716,78 @@ button { cursor: pointer; border: none; outline: none; background: none; font-fa
 /* =========================================
    ANIMATED AI LOADING EXPERIENCE
 ========================================= */
+.scanning-state {
+    padding: 28px 20px;
+    text-align: center;
+    animation: fadeIn 0.4s ease;
+}
+
+.scanner-doc-wrapper {
+    position: relative;
+    width: 90px;
+    height: 110px;
+    margin: 0 auto 16px;
+    background: #ffffff;
+    border-radius: 12px;
+    border: 2px solid #a7f3d0;
+    box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.15), 0 0 15px rgba(16, 185, 129, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.doc-icon-preview {
+    font-size: 40px;
+    color: #10b981;
+    transition: transform 0.3s ease;
+}
+
+.scanner-laser-beam {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, #10b981, #06b6d4, transparent);
+    box-shadow: 0 0 12px 3px rgba(16, 185, 129, 0.7);
+    animation: laserScanSweep 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes laserScanSweep {
+    0% { top: 0%; opacity: 0.4; }
+    50% { opacity: 1; }
+    100% { top: 96%; opacity: 0.4; }
+}
+
+.pulse-orbit-ring {
+    position: absolute;
+    inset: -6px;
+    border-radius: 16px;
+    border: 2px dashed rgba(16, 185, 129, 0.4);
+    animation: orbitSpin 12s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes orbitSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.scanning-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 6px;
+}
+
+.scanning-status {
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+    min-height: 22px;
+    transition: opacity 0.3s ease;
+}
+
 .loading-state {
     background: linear-gradient(135deg, #f0fdf4 0%, #f5f3ff 100%);
     border: 2px dashed #a7f3d0;

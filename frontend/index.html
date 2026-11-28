@@ -71,6 +71,30 @@
                         <button class="text-btn cancel-btn" onclick="resetUpload()">Cancel</button>
                     </div>
 
+                    <!-- Animated AI Scanning State -->
+                    <div class="scanning-state" id="scanningState" style="display: none;">
+                        <div class="scanner-doc-wrapper">
+                            <div class="pulse-orbit-ring"></div>
+                            <div class="doc-icon-preview">
+                                <i class="fa-solid fa-file-lines"></i>
+                            </div>
+                            <div class="scanner-laser-beam"></div>
+                        </div>
+                        <h3 class="scanning-title" id="scanTitle">Analyzing Resume with AI</h3>
+                        <p class="scanning-status" id="scanStatus">Initializing LangGraph multi-agent pipeline...</p>
+                        
+                        <div class="loader-progress-track">
+                            <div class="loader-progress-bar" id="scanProgressBar" style="width: 15%;"></div>
+                        </div>
+
+                        <div class="loader-steps" id="scanSteps">
+                            <span class="step-pill active" id="step1"><i class="fa-solid fa-layer-group"></i> RAG Vectors</span>
+                            <span class="step-pill" id="step2"><i class="fa-solid fa-robot"></i> Groq ATS</span>
+                            <span class="step-pill" id="step3"><i class="fa-solid fa-key"></i> Keywords</span>
+                            <span class="step-pill" id="step4"><i class="fa-solid fa-globe"></i> Live Jobs</span>
+                        </div>
+                    </div>
+
                     <input type="file" id="resumeInput" accept=".pdf,.doc,.docx" hidden onchange="handleFileUpload(this)">
                 </div>
                 

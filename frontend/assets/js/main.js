@@ -71,10 +71,13 @@ function resetUpload() {
     document.getElementById('resumeInput').value = '';
     document.getElementById('dropzoneContent').style.display = 'block';
     document.getElementById('fileSelectedState').style.display = 'none';
+    const scanningState = document.getElementById('scanningState');
+    if (scanningState) scanningState.style.display = 'none';
 }
 
+let scanInterval = null;
+
 function startAnalysis() {
-    const analyzeBtn = document.querySelector('.analyze-btn');
     const fileInput = document.getElementById('resumeInput');
     
     if (!fileInput.files.length) {
@@ -84,23 +87,73 @@ function startAnalysis() {
     
     const file = fileInput.files[0];
     
-    // Show loading state
-    analyzeBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Analyzing...';
-    analyzeBtn.disabled = true;
+    // Switch to active scanning UI
+    document.getElementById('fileSelectedState').style.display = 'none';
+    const scanningState = document.getElementById('scanningState');
+    if (scanningState) scanningState.style.display = 'block';
+
+    const progressBar = document.getElementById('scanProgressBar');
+    const scanTitle = document.getElementById('scanTitle');
+    const scanStatus = document.getElementById('scanStatus');
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    const step3 = document.getElementById('step3');
+    const step4 = document.getElementById('step4');
+
+    // Simulate multi-agent stage progression
+    let elapsed = 0;
+    if (scanInterval) clearInterval(scanInterval);
+
+    scanInterval = setInterval(() => {
+        elapsed += 0.5;
+        if (elapsed <= 2.0) {
+            if (progressBar) progressBar.style.width = '25%';
+            if (scanStatus) scanStatus.textContent = '📄 Parsing document chunks & creating semantic RAG vector store...';
+            if (step1) { step1.className = 'step-pill active'; }
+        } else if (elapsed <= 5.0) {
+            if (progressBar) progressBar.style.width = '50%';
+            if (scanStatus) scanStatus.textContent = '⚡ Groq LPU running structural ATS compatibility checks...';
+            if (step1) { step1.className = 'step-pill done'; }
+            if (step2) { step2.className = 'step-pill active'; }
+        } else if (elapsed <= 9.0) {
+            if (progressBar) progressBar.style.width = '75%';
+            if (scanStatus) scanStatus.textContent = '🔑 Extracting technical keywords & mapping industry taxonomy...';
+            if (step2) { step2.className = 'step-pill done'; }
+            if (step3) { step3.className = 'step-pill active'; }
+        } else if (elapsed <= 14.0) {
+            if (progressBar) progressBar.style.width = '90%';
+            if (scanStatus) scanStatus.textContent = '🌐 Searching live remote jobs & live salary market data...';
+            if (step3) { step3.className = 'step-pill done'; }
+            if (step4) { step4.className = 'step-pill active'; }
+        } else {
+            if (progressBar) progressBar.style.width = '96%';
+            if (scanStatus) scanStatus.textContent = '✨ Synthesizing insights & generating personalized coaching tips...';
+        }
+    }, 500);
 
     // Call the actual API (analyzeResume is defined in api.js)
     analyzeResume(file)
         .then(data => {
+            if (scanInterval) clearInterval(scanInterval);
+            if (progressBar) progressBar.style.width = '100%';
+            if (scanTitle) scanTitle.innerHTML = '✅ <span class="gradient-text">Analysis Complete!</span>';
+            if (scanStatus) scanStatus.textContent = 'Redirecting to your interactive dashboard...';
+            if (step4) { step4.className = 'step-pill done'; }
+
             // Save results to session storage for the results page
             sessionStorage.setItem('resumeAnalysisResults', JSON.stringify(data));
-            // Redirect to results dashboard
-            window.location.href = 'pages/results.html';
+            
+            // Redirect after brief completion animation
+            setTimeout(() => {
+                window.location.href = 'pages/results.html';
+            }, 600);
         })
         .catch(err => {
+            if (scanInterval) clearInterval(scanInterval);
             console.error(err);
             alert(`Error: ${err.message}`);
-            // Reset button
-            analyzeBtn.innerHTML = '<i class="fa-solid fa-magnifying-glass-chart"></i> Analyze Resume';
-            analyzeBtn.disabled = false;
+            // Restore file selected state
+            if (scanningState) scanningState.style.display = 'none';
+            document.getElementById('fileSelectedState').style.display = 'block';
         });
 }

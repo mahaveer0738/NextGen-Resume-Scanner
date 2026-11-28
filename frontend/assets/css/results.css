@@ -59,6 +59,22 @@ body.dashboard-body {
     padding: 24px;
     box-shadow: var(--shadow-soft);
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    opacity: 0;
+    transform: translateY(16px);
+    animation: cardPopIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.bento-col:nth-child(1) .glass-card:nth-child(1) { animation-delay: 0.1s; }
+.bento-col:nth-child(1) .glass-card:nth-child(2) { animation-delay: 0.2s; }
+.bento-col:nth-child(2) .glass-card:nth-child(1) { animation-delay: 0.25s; }
+.bento-col:nth-child(2) .glass-card:nth-child(2) { animation-delay: 0.35s; }
+.suggestions-col .glass-card { animation-delay: 0.3s; }
+
+@keyframes cardPopIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .glass-card:hover {

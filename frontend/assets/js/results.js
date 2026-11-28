@@ -36,6 +36,43 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
+function animateCounter(element, target, duration = 1200, suffix = '') {
+    if (!element) return;
+    const start = 0;
+    const startTime = performance.now();
+    function tick(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const ease = 1 - Math.pow(1 - progress, 3); // cubic ease-out
+        const current = Math.round(start + (target - start) * ease);
+        element.textContent = current + suffix;
+        if (progress < 1) {
+            requestAnimationFrame(tick);
+        } else {
+            element.textContent = target + suffix;
+        }
+    }
+    requestAnimationFrame(tick);
+}
+
+function animateGauge(ringElement, targetScore, duration = 1200) {
+    if (!ringElement) return;
+    const startTime = performance.now();
+    function tick(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const ease = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(targetScore * ease);
+        ringElement.style.setProperty('--score', current);
+        if (progress < 1) {
+            requestAnimationFrame(tick);
+        } else {
+            ringElement.style.setProperty('--score', targetScore);
+        }
+    }
+    requestAnimationFrame(tick);
+}
+
 function populateDashboard(data) {
     // ==========================================
     // 1. TOP BANNER (ATS & Verdict)
@@ -45,16 +82,21 @@ function populateDashboard(data) {
     document.getElementById('atsSummary').textContent = ats.summary || "Your resume has been analyzed successfully.";
     
     const score = ats.overall_score || 0;
-    document.getElementById('atsScore').textContent = score;
-    document.getElementById('atsLabel').textContent = ats.label || (score > 70 ? 'Good' : 'Needs Work');
+    const scoreElem = document.getElementById('atsScore');
+    const scoreRing = document.querySelector('.score-ring');
     
-    // Set the CSS variable for the circular gauge (value between 0 and 100)
-    document.querySelector('.score-ring').style.setProperty('--score', score);
+    // Smooth animated counter & gauge ring
+    animateCounter(scoreElem, score, 1300);
+    animateGauge(scoreRing, score, 1300);
+    
+    document.getElementById('atsLabel').textContent = ats.label || (score > 70 ? 'Good' : 'Needs Work');
     
     // Change gauge color based on score
     if (score < 50) {
-        document.querySelector('.score-ring').style.setProperty('--color-mint', 'var(--color-red)');
-        document.querySelector('.score-ring').style.setProperty('--color-mint-glow', 'rgba(239, 68, 68, 0.2)');
+        if (scoreRing) {
+            scoreRing.style.setProperty('--color-mint', 'var(--color-red)');
+            scoreRing.style.setProperty('--color-mint-glow', 'rgba(239, 68, 68, 0.2)');
+        }
         document.getElementById('atsLabel').style.color = 'var(--color-red)';
         document.getElementById('atsLabel').style.background = 'rgba(239, 68, 68, 0.1)';
         document.getElementById('atsLabel').style.borderColor = 'rgba(239, 68, 68, 0.3)';
@@ -64,8 +106,11 @@ function populateDashboard(data) {
     // 2. KEYWORD DIAGNOSTICS (Left Column)
     // ==========================================
     const kw = data.keywords || {};
-    document.getElementById('kwMatchPercent').textContent = (kw.match_percent || 0) + '%';
-    document.getElementById('kwFoundCount').textContent = kw.total_keywords_found || 0;
+    const kwPercentElem = document.getElementById('kwMatchPercent');
+    const kwCountElem = document.getElementById('kwFoundCount');
+    
+    animateCounter(kwPercentElem, kw.match_percent || 0, 1000, '%');
+    animateCounter(kwCountElem, kw.total_keywords_found || 0, 800);
     
     // Tags
     const foundContainer = document.getElementById('foundKeywords');
@@ -84,22 +129,31 @@ function populateDashboard(data) {
         missingContainer.appendChild(span);
     });
 
-    // ATS Breakdown Bars
+    // ATS Breakdown Bars (with animated expansion)
     const breakdown = ats.breakdown || {};
     const bdContainer = document.getElementById('atsBreakdown');
+    bdContainer.innerHTML = '';
+    
     for (const [key, value] of Object.entries(breakdown)) {
         const title = key.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-        bdContainer.innerHTML += `
-            <div class="breakdown-item">
-                <div class="breakdown-header">
-                    <span>${title}</span>
-                    <span style="color: var(--color-purple);">${value}%</span>
-                </div>
-                <div class="bar-bg">
-                    <div class="bar-fill" style="width: ${value}%; background: var(--color-purple);"></div>
-                </div>
+        const item = document.createElement('div');
+        item.className = 'breakdown-item';
+        item.innerHTML = `
+            <div class="breakdown-header">
+                <span>${title}</span>
+                <span style="color: var(--color-purple); font-weight: 600;">${value}%</span>
+            </div>
+            <div class="bar-bg">
+                <div class="bar-fill" style="width: 0%; background: var(--color-purple); transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1);"></div>
             </div>
         `;
+        bdContainer.appendChild(item);
+
+        // Trigger smooth width fill after layout paint
+        setTimeout(() => {
+            const fill = item.querySelector('.bar-fill');
+            if (fill) fill.style.width = `${value}%`;
+        }, 150);
     }
 
     // ==========================================
